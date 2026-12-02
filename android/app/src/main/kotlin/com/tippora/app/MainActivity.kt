@@ -1,4 +1,4 @@
-package com.huzaifa.tippora
+package com.tippora.app
 
 import io.flutter.embedding.android.FlutterActivity
 

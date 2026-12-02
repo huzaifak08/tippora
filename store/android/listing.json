@@ -1,0 +1,15 @@
+{
+  "app_name": "Tippora: Tip & Bill Splitter",
+  "package_name": "com.tippora.app",
+  "category": "Tools",
+  "tags": [
+    "Calculator",
+    "Productivity"
+  ],
+  "contact_email": "huzaifa.uno@gmail.com",
+  "privacy_policy_url": "https://github.com/huzaifak08/tippora/blob/main/docs/privacy-policy.md",
+  "release_track": "Internal testing",
+  "short_description": "Split bills and work out tips in seconds. Simple, private, works offline.",
+  "full_description": "Tippora makes splitting a bill and working out the tip quick and painless. Type in the bill, pick a tip, choose how many people are paying, and see exactly what each person owes, instantly.\n\nWHY TIPPORA\n• Instant results: the per-person amount updates as you type\n• Quick tip presets: 0%, 5%, 10%, 15%, 18%, 20% and 25%\n• Custom tip: slide to any percentage from 0% to 50%\n• Split between 1 and 50 people\n• Round up per person: everyone pays a whole amount, with the extra shown clearly\n• Full breakdown: tip amount, total with tip and tip per person\n• Multiple currencies: Pakistani Rupee, US Dollar, Euro, British Pound, Indian Rupee, UAE Dirham and Saudi Riyal\n• Accurate maths: no floating-point rounding errors on your money\n• Light and dark themes that follow your phone's setting\n• Works on phones and tablets\n\nPRIVATE BY DESIGN\nTippora works completely offline. It has no account, no ads, no tracking and no internet access. Nothing you type ever leaves your phone.\n\nPERFECT FOR\n• Restaurant dinners with friends\n• Group trips and shared taxis\n• Office lunches and team outings\n• Splitting delivery orders with flatmates\n\nSplit smart, tip right, with Tippora.",
+  "release_notes": "First release of Tippora:\n• Split any bill between 1 and 50 people\n• Tip presets from 0% to 25%, or a custom tip up to 50%\n• Round up so everyone pays a whole amount\n• 7 currencies\n• Light and dark themes\n• Fully offline: no ads, no tracking"
+}

@@ -1,0 +1,24 @@
+Tippora makes splitting a bill and working out the tip quick and painless. Type in the bill, pick a tip, choose how many people are paying, and see exactly what each person owes, instantly.
+
+WHY TIPPORA
+• Instant results: the per-person amount updates as you type
+• Quick tip presets: 0%, 5%, 10%, 15%, 18%, 20% and 25%
+• Custom tip: slide to any percentage from 0% to 50%
+• Split between 1 and 50 people
+• Round up per person: everyone pays a whole amount, with the extra shown clearly
+• Full breakdown: tip amount, total with tip and tip per person
+• Multiple currencies: Pakistani Rupee, US Dollar, Euro, British Pound, Indian Rupee, UAE Dirham and Saudi Riyal
+• Accurate maths: no floating-point rounding errors on your money
+• Light and dark themes that follow your phone's setting
+• Works on phones and tablets
+
+PRIVATE BY DESIGN
+Tippora works completely offline. It has no account, no ads, no tracking and no internet access. Nothing you type ever leaves your phone.
+
+PERFECT FOR
+• Restaurant dinners with friends
+• Group trips and shared taxis
+• Office lunches and team outings
+• Splitting delivery orders with flatmates
+
+Split smart, tip right, with Tippora.

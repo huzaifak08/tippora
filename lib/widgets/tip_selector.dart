@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../models/split_state.dart';
@@ -51,8 +53,15 @@ class TipSelector extends StatelessWidget {
             builder: (context, constraints) {
               const columns = 4;
               const spacing = Gap.s;
-              final width =
-                  (constraints.maxWidth - spacing * (columns - 1)) / columns;
+              // Clamp at 0: the first frame can arrive with zero width
+              // (before the Android surface is sized), which would otherwise
+              // yield a negative width and an invalid BoxConstraints.
+              // Floor to avoid sub-pixel overflow pushing a chip to a new row.
+              final width = math.max(
+                0.0,
+                ((constraints.maxWidth - spacing * (columns - 1)) / columns)
+                    .floorToDouble(),
+              );
               return Wrap(
                 spacing: spacing,
                 runSpacing: spacing,
@@ -153,7 +162,8 @@ class _TipChip extends StatelessWidget {
             child: Center(
               child: AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 240),
-                style: TextStyle(
+                // Based on the theme so it keeps the platform font family.
+                style: Theme.of(context).textTheme.labelLarge!.copyWith(
                   color: fg,
                   fontSize: 15,
                   fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
