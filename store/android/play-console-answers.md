@@ -63,6 +63,9 @@ Play Console → Tippora → **Policy and programs → App content**, and
 - Feature graphic 1024×500: `store/android/feature-graphic.png`
 - Phone screenshots 1080×1920 (4): `store/android/phone/`
 
+Upload by hand (the Play API has no foldable image type):
+- Foldable screenshots (4): `store/android/foldable/`. In Main store listing → Foldable screenshots, use 1:1 and 4:3 unfolded, 10:16 folded, plus 3:4.
+
 To regenerate the graphics after UI changes:
 ```sh
 flutter test tool/store/screenshots_test.dart

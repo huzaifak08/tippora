@@ -15,6 +15,7 @@ Store assets are picked up from `store/android/` (PNG only):
     512x512 PNG    -> Play Store app icon
     1024x500 PNG   -> feature graphic
     store/android/phone/*.png -> phone screenshots (ADB captures land here)
+    store/android/foldable/*.png -> foldable screenshots
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ PUBSPEC = ROOT / "pubspec.yaml"
 ANDROID_APP = ROOT / "android" / "app"
 STORE_DIR = ROOT / "store" / "android"
 SCREENSHOT_DIR = STORE_DIR / "phone"
+FOLDABLE_DIR = STORE_DIR / "foldable"
 AAB_PATH = ROOT / "build" / "app" / "outputs" / "bundle" / "release" / "app-release.aab"
 PREVIEW_PATH = ROOT / "build" / "release_report_preview.html"
 LISTING_PATH = STORE_DIR / "listing.json"
@@ -311,6 +313,7 @@ class Attachments:
     icon: Path | None = None
     feature_graphic: Path | None = None
     screenshots: list[Path] = field(default_factory=list)
+    foldable: list[Path] = field(default_factory=list)
     aab: Path | None = None
     attached: list[tuple[Path, str]] = field(default_factory=list)
     skipped: list[tuple[str, str]] = field(default_factory=list)
@@ -328,6 +331,8 @@ def collect_attachments() -> Attachments:
                 found.feature_graphic = png
     if SCREENSHOT_DIR.exists():
         found.screenshots = sorted(p for p in SCREENSHOT_DIR.glob("*.png") if png_size(p))
+    if FOLDABLE_DIR.exists():
+        found.foldable = sorted(p for p in FOLDABLE_DIR.glob("*.png") if png_size(p))
 
     candidates: list[tuple[Path, str]] = []
     if found.icon:
@@ -335,6 +340,7 @@ def collect_attachments() -> Attachments:
     if found.feature_graphic:
         candidates.append((found.feature_graphic, "Feature graphic 1024x500"))
     candidates += [(p, "Phone screenshot") for p in found.screenshots]
+    candidates += [(p, "Foldable screenshot") for p in found.foldable]
 
     if AAB_PATH.exists():
         aab_size = AAB_PATH.stat().st_size
@@ -450,6 +456,7 @@ class Report:
             (f.icon is not None, "512x512 PNG app icon"),
             (f.feature_graphic is not None, "1024x500 feature graphic"),
             (len(f.screenshots) >= 2, f"At least 2 phone screenshots ({len(f.screenshots)} found)"),
+            (len(f.foldable) >= 3, f"Foldable screenshots: 1:1, 4:3 unfolded + 10:16 folded ({len(f.foldable)} found)"),
             (notes_ok, "Release notes (\"What's new\") ready, within 500 characters"),
             (listing_ok, "Store listing: title, short + full description, category, contact email"),
             (None if not self.listing else bool(self.listing.get("privacy_policy_url")),

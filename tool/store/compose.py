@@ -7,8 +7,11 @@ Writes to store/android/:
   icon-512.png            512x512 app icon
   feature-graphic.png     1024x500 feature graphic
   phone/0N_*.png          1080x1920 captioned phone screenshots
+  foldable/0N_*.png       foldable screenshots (1:1, 4:3, 10:16, 3:4), checked
+                          against Play's foldable rules
 """
 import os
+from fractions import Fraction
 import shutil
 from pathlib import Path
 
@@ -114,12 +117,48 @@ def feature_graphic():
     canvas.convert("RGB").save(OUT / "feature-graphic.png", optimize=True)
 
 
+FOLD_ALLOWED = {Fraction(a, b) for a, b in
+                [(4, 3), (3, 4), (16, 10), (10, 16), (1, 1), (16, 9), (9, 16)]}
+FOLD_REQUIRED = {"1:1 unfolded": Fraction(1, 1), "4:3 unfolded": Fraction(4, 3),
+                 "10:16 folded": Fraction(10, 16)}
+
+
+def foldable():
+    """Flattens the raw foldable renders to RGB and checks Play's rules:
+    allowed ratios, each side 960-3840 px, up to 8 MB, 3-8 images, and the
+    required 1:1, 4:3 and 10:16 shots."""
+    src = sorted((RAW / "foldable").glob("*.png"))
+    dest = OUT / "foldable"
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    ratios = []
+    for raw in src:
+        im = Image.open(raw).convert("RGB")
+        w, h = im.size
+        ratio = Fraction(w, h)
+        if ratio not in FOLD_ALLOWED:
+            raise SystemExit(f"{raw.name}: ratio {w}x{h} is not allowed for foldables")
+        if not all(960 <= side <= 3840 for side in (w, h)):
+            raise SystemExit(f"{raw.name}: each side must be 960-3840 px (got {w}x{h})")
+        out = dest / raw.name
+        im.save(out, optimize=True)
+        if out.stat().st_size > 8 * 1024 * 1024:
+            raise SystemExit(f"{raw.name}: over 8 MB")
+        ratios.append(ratio)
+    if not 3 <= len(ratios) <= 8:
+        raise SystemExit(f"need 3-8 foldable screenshots, found {len(ratios)}")
+    missing = [name for name, r in FOLD_REQUIRED.items() if r not in ratios]
+    if missing:
+        raise SystemExit("missing required foldable screenshots: " + ", ".join(missing))
+
+
 def main():
     (OUT / "phone").mkdir(parents=True, exist_ok=True)
     icon()
     feature_graphic()
     for name, caption in SHOTS:
         phone_shot(RAW / f"{name}.png", caption, OUT / "phone" / f"{name}.png")
+    foldable()
     for p in sorted(OUT.rglob("*.png")):
         with Image.open(p) as im:
             print(f"{p.relative_to(ROOT)}  {im.size[0]}x{im.size[1]}  {os.path.getsize(p)//1024} KB")

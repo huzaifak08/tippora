@@ -20,6 +20,7 @@ import 'package:tippora/widgets/tip_selector.dart';
 const _logicalSize = Size(360, 640);
 const _pixelRatio = 3.0; // -> 1080x1920
 final _boundary = GlobalKey();
+var _currentRatio = _pixelRatio;
 
 Future<void> _loadFonts() async {
   final sdk = File(Platform.resolvedExecutable).parent.parent.parent.parent.path;
@@ -54,16 +55,22 @@ Future<void> _capture(WidgetTester tester, String name) async {
   final boundary =
       _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: _pixelRatio);
+    final image = await boundary.toImage(pixelRatio: _currentRatio);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     final file = File('build/store/raw/$name.png')..createSync(recursive: true);
     file.writeAsBytesSync(png!.buffer.asUint8List());
   });
 }
 
-Future<void> _start(WidgetTester tester, Brightness brightness) async {
-  tester.view.physicalSize = _logicalSize * _pixelRatio;
-  tester.view.devicePixelRatio = _pixelRatio;
+Future<void> _start(
+  WidgetTester tester,
+  Brightness brightness, {
+  Size size = _logicalSize,
+  double ratio = _pixelRatio,
+}) async {
+  _currentRatio = ratio;
+  tester.view.physicalSize = size * ratio;
+  tester.view.devicePixelRatio = ratio;
   tester.platformDispatcher.platformBrightnessTestValue = brightness;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -134,5 +141,50 @@ void main() {
     await tester.tap(find.byKey(OptionsCard.currencyKey));
     await tester.pumpAndSettle();
     await _capture(tester, '04_currency_dark');
+  });
+
+  // Foldable screenshots, uncaptioned, at Play's foldable sizes.
+  // Play requires 1:1 unfolded, 4:3 unfolded and 10:16 folded.
+  // tool/store/compose.py checks them and copies them to store/android/foldable/.
+  group('foldable', () {
+    testWidgets('01 unfolded 1x1 light', (tester) async {
+      await _start(tester, Brightness.light,
+          size: const Size(920, 920), ratio: 2); // 1840x1840
+      await _fillBill(tester);
+      await _scrollToTop(tester);
+      await _capture(tester, 'foldable/01_unfolded_1x1_result');
+    });
+
+    testWidgets('02 unfolded 4x3 dark', (tester) async {
+      await _start(tester, Brightness.dark,
+          size: const Size(1104, 828), ratio: 2); // 2208x1656
+      await _fillBill(tester);
+      await tester.ensureVisible(find.byKey(OptionsCard.roundUpKey));
+      await tester.tap(find.byKey(OptionsCard.roundUpKey));
+      await _scrollToTop(tester);
+      await _capture(tester, 'foldable/02_unfolded_4x3_result_dark');
+    });
+
+    testWidgets('03 folded 10x16 light', (tester) async {
+      await _start(tester, Brightness.light,
+          size: const Size(360, 576), ratio: 3); // 1080x1728
+      await _fillBill(tester);
+      await _scrollToTop(tester);
+      await _capture(tester, 'foldable/03_folded_10x16_result');
+    });
+
+    testWidgets('04 unfolded 3x4 custom tip', (tester) async {
+      await _start(tester, Brightness.light,
+          size: const Size(828, 1104), ratio: 2); // 1656x2208
+      await _fillBill(tester);
+      await tester.ensureVisible(find.byKey(TipSelector.customKey));
+      await tester.tap(find.byKey(TipSelector.customKey));
+      await tester.pumpAndSettle();
+      await Scrollable.ensureVisible(
+        tester.element(find.byKey(TipSelector.presetKey(0))),
+        alignment: 0.1,
+      );
+      await _capture(tester, 'foldable/04_unfolded_3x4_custom_tip');
+    });
   });
 }
