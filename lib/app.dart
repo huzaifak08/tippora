@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 class TipporaApp extends StatelessWidget {
-  const TipporaApp({super.key});
+  const TipporaApp({
+    super.key,
+    this.splashDuration = const Duration(seconds: 3),
+  });
+
+  /// How long the splash screen stays up. [Duration.zero] skips it.
+  final Duration splashDuration;
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +21,12 @@ class TipporaApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: const HomeScreen(),
+      home: splashDuration == Duration.zero
+          ? const HomeScreen()
+          : SplashScreen(
+              duration: splashDuration,
+              next: (_) => const HomeScreen(),
+            ),
     );
   }
 }

@@ -23,7 +23,12 @@ final _boundary = GlobalKey();
 var _currentRatio = _pixelRatio;
 
 Future<void> _loadFonts() async {
-  final sdk = File(Platform.resolvedExecutable).parent.parent.parent.parent.path;
+  final sdk = File(Platform.resolvedExecutable)
+      .parent
+      .parent
+      .parent
+      .parent
+      .path;
   final dir = '$sdk/artifacts/material_fonts';
   Future<ByteData> bytes(String f) async =>
       ByteData.sublistView(await File('$dir/$f').readAsBytes());
@@ -44,9 +49,9 @@ Future<void> _loadFonts() async {
     }
     await loader.load();
   }
-  await (FontLoader('MaterialIcons')
-        ..addFont(bytes('materialicons-regular.otf')))
-      .load();
+  await (FontLoader(
+    'MaterialIcons',
+  )..addFont(bytes('materialicons-regular.otf'))).load();
 }
 
 Future<void> _capture(WidgetTester tester, String name) async {
@@ -76,7 +81,10 @@ Future<void> _start(
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
   await tester.pumpWidget(
-    RepaintBoundary(key: _boundary, child: const TipporaApp()),
+    RepaintBoundary(
+      key: _boundary,
+      child: const TipporaApp(splashDuration: Duration.zero),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -148,16 +156,24 @@ void main() {
   // tool/store/compose.py checks them and copies them to store/android/foldable/.
   group('foldable', () {
     testWidgets('01 unfolded 1x1 light', (tester) async {
-      await _start(tester, Brightness.light,
-          size: const Size(920, 920), ratio: 2); // 1840x1840
+      await _start(
+        tester,
+        Brightness.light,
+        size: const Size(920, 920),
+        ratio: 2,
+      ); // 1840x1840
       await _fillBill(tester);
       await _scrollToTop(tester);
       await _capture(tester, 'foldable/01_unfolded_1x1_result');
     });
 
     testWidgets('02 unfolded 4x3 dark', (tester) async {
-      await _start(tester, Brightness.dark,
-          size: const Size(1104, 828), ratio: 2); // 2208x1656
+      await _start(
+        tester,
+        Brightness.dark,
+        size: const Size(1104, 828),
+        ratio: 2,
+      ); // 2208x1656
       await _fillBill(tester);
       await tester.ensureVisible(find.byKey(OptionsCard.roundUpKey));
       await tester.tap(find.byKey(OptionsCard.roundUpKey));
@@ -166,16 +182,24 @@ void main() {
     });
 
     testWidgets('03 folded 10x16 light', (tester) async {
-      await _start(tester, Brightness.light,
-          size: const Size(360, 576), ratio: 3); // 1080x1728
+      await _start(
+        tester,
+        Brightness.light,
+        size: const Size(360, 576),
+        ratio: 3,
+      ); // 1080x1728
       await _fillBill(tester);
       await _scrollToTop(tester);
       await _capture(tester, 'foldable/03_folded_10x16_result');
     });
 
     testWidgets('04 unfolded 3x4 custom tip', (tester) async {
-      await _start(tester, Brightness.light,
-          size: const Size(828, 1104), ratio: 2); // 1656x2208
+      await _start(
+        tester,
+        Brightness.light,
+        size: const Size(828, 1104),
+        ratio: 2,
+      ); // 1656x2208
       await _fillBill(tester);
       await tester.ensureVisible(find.byKey(TipSelector.customKey));
       await tester.tap(find.byKey(TipSelector.customKey));

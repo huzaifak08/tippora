@@ -14,7 +14,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const TipporaApp());
+    await tester.pumpWidget(const TipporaApp(splashDuration: Duration.zero));
     await tester.pumpAndSettle();
 
     String perPerson() {

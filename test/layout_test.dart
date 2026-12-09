@@ -17,7 +17,9 @@ void main() {
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-        await tester.pumpWidget(const TipporaApp());
+        await tester.pumpWidget(
+          const TipporaApp(splashDuration: Duration.zero),
+        );
         await tester.pumpAndSettle();
 
         await tester.enterText(find.byKey(BillInput.fieldKey), '987654.32');
