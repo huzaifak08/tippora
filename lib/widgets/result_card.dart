@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/split_state.dart';
 import '../theme/app_theme.dart';
@@ -19,6 +20,26 @@ class ResultCard extends StatelessWidget {
   final int resetCount;
 
   static const Key perPersonKey = Key('per-person-amount');
+  static const Key copyKey = Key('copy-per-person');
+
+  /// Copies the per-person amount as a plain number (no currency symbol or
+  /// thousands separators) so it pastes cleanly into payment apps.
+  void _copyPerPerson(BuildContext context) {
+    final plain = Formatters.amount(result.perPerson).replaceAll(',', '');
+    Clipboard.setData(ClipboardData(text: plain));
+    HapticFeedback.selectionClick();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Copied ${Formatters.money(result.perPerson, state.currency)}',
+          ),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +47,7 @@ class ResultCard extends StatelessWidget {
     final colors = TipporaColors.of(context);
     const onHero = Colors.white;
     final onHeroMuted = Colors.white.withValues(alpha: 0.78);
+    final canCopy = result.perPerson > 0;
 
     return TweenAnimationBuilder<double>(
       // A fresh key on reset replays a short "settle" pulse.
@@ -119,16 +141,47 @@ class ResultCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: Gap.s),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: AnimatedAmount(
-                      key: perPersonKey,
-                      value: result.perPerson,
-                      currency: state.currency,
-                      style: theme.textTheme.displayMedium?.copyWith(
-                        color: onHero,
-                        fontSize: 48,
+                  Semantics(
+                    button: true,
+                    enabled: canCopy,
+                    label: 'Copy per-person amount',
+                    excludeSemantics: false,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        key: copyKey,
+                        borderRadius: BorderRadius.circular(AppRadius.tile),
+                        onTap: canCopy ? () => _copyPerPerson(context) : null,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: AnimatedAmount(
+                                  key: perPersonKey,
+                                  value: result.perPerson,
+                                  currency: state.currency,
+                                  style: theme.textTheme.displayMedium
+                                      ?.copyWith(color: onHero, fontSize: 48),
+                                ),
+                              ),
+                            ),
+                            AnimatedOpacity(
+                              opacity: canCopy ? 1 : 0,
+                              duration: const Duration(milliseconds: 200),
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: Gap.s),
+                                child: Icon(
+                                  Icons.copy_rounded,
+                                  size: 22,
+                                  color: onHeroMuted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
